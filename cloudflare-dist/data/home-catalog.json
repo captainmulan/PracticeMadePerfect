@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-11-01T03:13:23.633Z:shelf-index-v2",
+  "exportedAt": "2026-11-15T06:22:02.493Z:shelf-index-v2",
   "courses": [
     {
       "id": "shwe-thway-journal-vol-56-no-8",
@@ -84,7 +84,7 @@
       "iconPosition": "top-center",
       "courseIndex": 10,
       "scIndex": 2,
-      "authorName": "Jimmy Cooper",
+      "authorName": "Daddy J",
       "category": "Kid, Interactive",
       "language": "Eng",
       "myanmarTextEncoding": "auto",
@@ -148,7 +148,7 @@
       "iconPosition": "top-center",
       "courseIndex": 5,
       "scIndex": 1,
-      "authorName": "Jimmy Cooper",
+      "authorName": "Daddy J",
       "category": "Kid, IT",
       "language": "Eng",
       "myanmarTextEncoding": "auto",
@@ -180,7 +180,7 @@
       "iconPosition": "top-center",
       "courseIndex": 11,
       "scIndex": 3,
-      "authorName": "Jimmy Cooper",
+      "authorName": "Daddy J",
       "category": "Kid, Interactive",
       "language": "Eng",
       "myanmarTextEncoding": "auto",
@@ -276,7 +276,7 @@
       "iconPosition": "center-center",
       "courseIndex": 12,
       "scIndex": 4,
-      "authorName": "Jimmy Cooper",
+      "authorName": "Daddy J",
       "category": "Kid, Interactive",
       "language": "Eng",
       "myanmarTextEncoding": "auto",
@@ -9338,7 +9338,7 @@
       "cat2": "Personal Growth",
       "artifactType": "book",
       "bookHtmlFolder": "Other/ဂရုမစိုက်ခြင်းအနုပညာ",
-      "stepCount": 396
+      "stepCount": 316
     },
     {
       "id": "တနုံ့နုံ့ဆွသောဆူး",
