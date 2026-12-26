@@ -5,6 +5,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { createHash } = require("node:crypto");
 
 const root = path.join(__dirname, "..");
 const sourcePath = path.join(root, "deploy", "indexeddb-export.json");
@@ -31,7 +32,11 @@ function safeFilePart(value) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 100) || "cover";
+    .slice(0, 100);
+}
+
+function coverIdSuffix(value) {
+  return createHash("sha256").update(String(value || "cover")).digest("hex").slice(0, 10);
 }
 
 function dataUrlToBuffer(value) {
@@ -59,14 +64,54 @@ async function main() {
 
   let extracted = 0;
   let savedBytes = 0;
+  const embeddedNames = new Set(
+    courses
+      .filter((course) => dataUrlToBuffer(course.coverImageUrl))
+      .map((course) => `catalog-${safeFilePart(course.id) || "cover"}`),
+  );
   const usedNames = new Set();
+  for (const course of courses) {
+    const coverUrl = String(course.coverImageUrl || "");
+    if (dataUrlToBuffer(coverUrl)) continue;
+    const match = coverUrl.match(/^\/book_covers\/thumbs\/([^/?#]+)$/i);
+    if (!match) continue;
+
+    const sourceFile = decodeURIComponent(match[1]);
+    const parsedName = path.parse(sourceFile);
+    usedNames.add(parsedName.name);
+    if (!embeddedNames.has(parsedName.name)) continue;
+
+    const id = String(course.id || "cover");
+    const safeId = safeFilePart(id) || "cover";
+    let uniqueName = `catalog-${safeId}-${coverIdSuffix(id)}`;
+    let suffix = 2;
+    while (usedNames.has(uniqueName)) {
+      uniqueName = `catalog-${safeId}-${coverIdSuffix(id)}-${suffix++}`;
+    }
+    const sourceFilePath = path.join(coverRoot, "thumbs", sourceFile);
+    if (!fs.existsSync(sourceFilePath)) continue;
+
+    const outputFile = `${uniqueName}${parsedName.ext}`;
+    const publicOutput = path.join(coverRoot, "thumbs", outputFile);
+    const distOutput = path.join(distCoverRoot, "thumbs", outputFile);
+    fs.copyFileSync(sourceFilePath, publicOutput);
+    fs.copyFileSync(sourceFilePath, distOutput);
+    course.coverImageUrl = `/book_covers/thumbs/${outputFile}`;
+    usedNames.add(uniqueName);
+  }
+
   for (const course of courses) {
     const buffer = dataUrlToBuffer(course.coverImageUrl);
     if (!buffer) continue;
 
-    let name = `catalog-${safeFilePart(course.id)}`;
+    const id = String(course.id || "cover");
+    const safeId = safeFilePart(id) || "cover";
+    let name = `catalog-${safeId}`;
+    if (safeId === "cover" || usedNames.has(name)) {
+      name = `${name}-${coverIdSuffix(id)}`;
+    }
     let suffix = 2;
-    while (usedNames.has(name)) name = `catalog-${safeFilePart(course.id)}-${suffix++}`;
+    while (usedNames.has(name)) name = `catalog-${safeId}-${coverIdSuffix(id)}-${suffix++}`;
     usedNames.add(name);
 
     const outputName = `${name}.webp`;
