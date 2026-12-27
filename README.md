@@ -509,3 +509,7 @@ These constraints ensure the project remains maintainable and follows the establ
 - `pnpm exec playwright test test-book-asset-path.spec.ts --project=chromium --reporter=line` passed. Tests cover legacy direct/iframe hosted URLs, metadata mismatch rejection, and mocked recursive removal of only the resolved book folder.
 - `pnpm run build` passed. The build still prints an existing CSS minifier warning (`Unexpected "}"`) and a large-chunk warning; these were not investigated as part of this work.
 - No real book deletion was performed by the coding agent. Confirm the selected project's exact `book_html` contents before testing a destructive admin delete.
+
+## App details and AI handoff
+
+See [`Skill_Files/README.md`](Skill_Files/README.md) for the project map, current implementation status, important design decisions, and local run/verification guidance. Read those notes before making cross-cutting changes; confirm details against the current source code.

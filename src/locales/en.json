@@ -43,7 +43,14 @@
     "science": "Science",
     "noticeTitle": "A Note to Authors and Publishers",
     "noticeBody": "This library aims to help people with limited access to books, including those in rural areas, read quality literature <1>for free</1> through a phone browser. We also hope to introduce readers to books they may not have discovered yet.",
-    "noticeCopyright": "We sincerely apologize if this library has caused any harm regarding copyright. We respectfully ask authors and publishers to understand and forgive our intentions, and we deeply respect your generosity and hard work."
+    "noticeCopyright": "We sincerely apologize if this library has caused any harm regarding copyright. We respectfully ask authors and publishers to understand and forgive our intentions, and we deeply respect your generosity and hard work.",
+    "betaFeatureTitle": "Read more. Learn as you go.",
+    "betaFeatureIntro": "Discover books from your phone browser, wherever you are. The library is designed to make reading easier and help you find books worth knowing.",
+    "betaFeatureMyanmar": "Explore well-known books available in Myanmar translation.",
+    "betaFeatureEnglish": "Read English editions and look up selected words with the built-in dictionary.",
+    "betaFeatureProgress": "Save your place with reading progress and bookmarks.",
+    "betaFeatureClosing": "Keep reading, and keep growing.",
+    "betaSlogan": "Be Smarter. Live Better."
   },
   "search": {
     "results": "Search results",

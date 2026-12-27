@@ -9,7 +9,6 @@ import {
   createShelfItemFromCourse,
   getCategoryBrowseRow,
   getCategoryPickerRow,
-  getPopularCourses,
   getHomeCategoryBookRow,
   getHomeCourseShelfRows,
   type CourseShelfRow,
@@ -63,16 +62,22 @@ export default function BetaHome() {
   }, [audience, audienceCourses, t]);
 
   const searchRow = useMemo<CourseShelfRow | null>(() => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return null;
-    const items = audienceCourses
-      .filter((course) => [course.title, course.description, course.category]
-        .some((value) => String(value).toLowerCase().includes(query)))
+    const queries = searchQuery
+      .split(/[,;]+/)
+      .map((query) => query.trim().toLowerCase())
+      .filter(Boolean);
+    if (!queries.length) return null;
+    const items = courses
+      .filter((course) => {
+        const searchableText = [course.title, course.description, course.category, course.authorName]
+          .map((value) => String(value).toLowerCase());
+        return queries.some((query) => searchableText.some((value) => value.includes(query)));
+      })
       .slice()
       .sort((a, b) => a.title.localeCompare(b.title))
       .map((course) => createShelfItemFromCourse(course, "Search"));
     return { title: "Search", items };
-  }, [audienceCourses, searchQuery]);
+  }, [courses, searchQuery]);
 
   const categoryRow = tab === "Category"
     ? categoryPath.length === 0
@@ -122,12 +127,16 @@ export default function BetaHome() {
 
           {!loaded ? (
             <div className="beta-home-loading">Loading books...</div>
+          ) : searchQuery.trim() ? (
+            searchRow?.items.length ? (
+              <HomeCourseShelves row={searchRow} useCoverImages horizontal />
+            ) : (
+              <div className="beta-home-loading">No published books match this search.</div>
+            )
           ) : audienceCourses.length === 0 ? (
             <div className="beta-home-loading">No published books in this audience.</div>
           ) : tab === "Category" && categoryRow ? (
             <HomeCourseShelves row={categoryRow} useCoverImages horizontal />
-          ) : searchRow ? (
-            <HomeCourseShelves row={searchRow} useCoverImages horizontal />
           ) : (
             <div className="beta-home-shelf-stack">
               {publishedRows.map((row) => (
@@ -138,10 +147,15 @@ export default function BetaHome() {
         </div>
       </section>
 
-      <footer className="beta-home-slogan-bar" aria-label="Beta library slogan">
-        <span className="beta-home-pot beta-home-pot-left" aria-hidden="true" />
-        <strong>Be Smarter. Live Better.</strong>
-        <span className="beta-home-pot beta-home-pot-right" aria-hidden="true" />
+      <footer className="beta-home-slogan-bar" aria-label={t("home.betaSlogan")}>
+        <strong>{t("home.betaSlogan")}</strong>
+        <svg className="beta-home-plant" viewBox="0 0 56 54" aria-hidden="true" focusable="false">
+          <path d="M27 38c-1-13-8-18-17-21 1 9 6 17 17 21Zm2-9c1-12 8-18 18-21-1 10-7 18-18 21Z" fill="#89a86c" />
+          <path d="M28 40c0-10-2-19-9-26m9 21c2-9 7-16 14-22" fill="none" stroke="#54704a" strokeWidth="2" strokeLinecap="round" />
+          <path d="M14 37h28l-3 14H17l-3-14Z" fill="#b86f4d" />
+          <path d="M12 35h32v5H12z" rx="2" fill="#d18a63" />
+          <path d="M18 45h20" stroke="#e4a27b" strokeWidth="1.5" strokeLinecap="round" opacity=".8" />
+        </svg>
       </footer>
     </main>
   );
