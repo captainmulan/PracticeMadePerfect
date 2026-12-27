@@ -431,8 +431,8 @@ export function injectPageAnchors(html: string): string {
   const body = doc.getElementsByTagName("body")[0];
   if (!body) return html;
 
-  const targetWords = 280;
-  const minWords = 140;
+  const targetWords = 400;
+  const minWords = 200;
   let pageNumber = 1;
   let currentWords = 0;
 
@@ -735,25 +735,24 @@ async function expandChapterAnchors(
   }
 
   let html = String(await file.async("string"));
-  const textLen = html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().length;
-  console.log('[EPUB] HTML length:', html.length, 'Text length:', textLen, 'for:', entryName);
-  
+  const visibleText = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const textWords = visibleText ? visibleText.split(/\s+/).length : 0;
+  console.log('[EPUB] HTML length:', html.length, 'Text words:', textWords, 'for:', entryName);
+
   let anchors = collectPageAnchors(html);
   console.log('[EPUB] Initial anchors found:', anchors.length);
 
-  /* 
-    Aggressive Splitting: If no physical anchors exist, or they are too sparse 
-    (e.g. 5000 chars with only 2 anchors), inject page anchors.
-  */
-  const isSparse = anchors.length > 0 && textLen / anchors.length > 1000;
-  if (anchors.length < 2 || isSparse) {
-    console.log('[EPUB] Anchors sparse or missing, injecting page anchors. Sparse:', isSparse);
+  const wordsPerAnchor = anchors.length ? textWords / anchors.length : Number.POSITIVE_INFINITY;
+  const anchorsTooDense = wordsPerAnchor < 250;
+  const anchorsTooSparse = anchors.length > 0 && wordsPerAnchor > 700;
+  if (anchors.length < 2 || anchorsTooDense || anchorsTooSparse) {
+    console.log('[EPUB] Anchors need balancing:', { anchors: anchors.length, wordsPerAnchor, anchorsTooDense, anchorsTooSparse });
     const injected = injectPageAnchors(html);
     if (injected !== html) {
       html = injected;
       zip.file(entryName, html);
-      anchors = collectPageAnchors(html);
-      console.log('[EPUB] After injection, anchors:', anchors.length);
+      anchors = collectPageAnchors(html).filter((anchor) => /^pmp-p/i.test(anchor));
+      console.log('[EPUB] After balanced injection, anchors:', anchors.length);
     }
   }
 
@@ -780,7 +779,7 @@ async function expandChapterAnchors(
  * Group the EPUB TOC into chapters (reader steppers) with pages inside each chapter.
  * Falls back to a single chapter holding the spine pages when the book has no TOC.
  */
-async function buildChapterPlans(options: {
+export async function buildChapterPlans(options: {
   tocTree?: EpubTocEntry[];
   tocFlat: Array<{ label: string; href: string }>;
   zip: EpubZip | null;
@@ -848,41 +847,54 @@ async function buildChapterPlans(options: {
 
   /* Expand all chapters into page anchors to create more granular pages. */
   if (zip) {
-    const MAX_PAGES_PER_CHAPTER = 500; // Safeguard against excessive splits
-    console.log('[EPUB] Expanding chapters, total plans:', plans.length, 'zip available:', !!zip);
-    
+    /* Option D: keep real EPUB TOC/spine sections as steps; do not inject page indices. */
     for (let index = 0; index < plans.length; index += 1) {
       const plan = plans[index];
-      console.log('[EPUB] Processing chapter', index, 'with', plan.pages.length, 'initial pages');
-      const nextHref = plans.slice(index + 1).find((next) => next.pages[0]?.href)?.pages[0]?.href;
-      
-      // Expand each page in the chapter
+      const nextHref = plans[index + 1]?.pages[0]?.href;
+      const usablePages: Array<{ title: string; href: string }> = [];
+
+      for (let pageIndex = 0; pageIndex < plan.pages.length; pageIndex += 1) {
+        const page = plan.pages[pageIndex];
+        const followingHref = plan.pages[pageIndex + 1]?.href ?? nextHref;
+        if (await epubPageRangeHasContent(zip, page.href, followingHref, opfDir)) {
+          usablePages.push(page);
+        }
+      }
+
+      plan.pages = usablePages;
+    }
+  }
+
+  /* Create balanced reading chunks inside real EPUB chapters. */
+  if (zip) {
+    const MAX_PAGES_PER_CHAPTER = 1000;
+
+    for (let index = 0; index < plans.length; index += 1) {
+      const plan = plans[index];
+      const nextHref = plans[index + 1]?.pages[0]?.href;
       const expandedPages: Array<{ title: string; href: string }> = [];
+
       for (const page of plan.pages) {
-        console.log('[EPUB] Expanding page:', page.href);
         const expanded = await expandChapterAnchors(zip, opfDir, page.href, nextHref, page.title);
         if (expanded?.length) {
-          console.log('[EPUB] Expanded to', expanded.length, 'pages');
-          // Limit expansion to prevent excessive page counts
           if (expandedPages.length + expanded.length > MAX_PAGES_PER_CHAPTER) {
-            console.log('[EPUB] Hit MAX_PAGES limit, using original');
-            expandedPages.push(page); // Fall back to original if too many
+            expandedPages.push(page);
           } else {
             expandedPages.push(...expanded);
           }
         } else {
-          console.log('[EPUB] Expansion returned null, using original');
           expandedPages.push(page);
         }
       }
-      
+
       const usablePages: Array<{ title: string; href: string }> = [];
       for (let pageIndex = 0; pageIndex < expandedPages.length; pageIndex += 1) {
         const page = expandedPages[pageIndex];
         const followingHref = expandedPages[pageIndex + 1]?.href ?? nextHref;
-        if (await epubPageRangeHasContent(zip, page.href, followingHref, opfDir)) usablePages.push(page);
+        if (await epubPageRangeHasContent(zip, page.href, followingHref, opfDir)) {
+          usablePages.push(page);
+        }
       }
-      console.log('[EPUB] Chapter', index, 'final page count:', usablePages.length);
       plan.pages = usablePages;
     }
   }

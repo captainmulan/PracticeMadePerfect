@@ -4,6 +4,7 @@ test("batch EPUB metadata inference respects page limits and fallbacks", async (
   await page.goto("/");
   const result = await page.evaluate(async () => {
     const {
+      buildChapterPlans,
       inferEpubAuthorFromPages,
       inferEpubDescriptionFromPages,
       hasMeaningfulEpubPageContent,
@@ -28,6 +29,20 @@ test("batch EPUB metadata inference respects page limits and fallbacks", async (
         { title: "Part C", href: "Text/part-c.xhtml" },
       ],
     );
+    const chapterOnlyPlans = await buildChapterPlans({
+      tocTree: [
+        { label: "Chapter One", href: "Text/chapter1.xhtml" },
+        { label: "Chapter Two", href: "Text/chapter2.xhtml" },
+      ],
+      tocFlat: [],
+      zip: null,
+      opfDir: "",
+      spinePages: [
+        { title: "Chapter One", href: "Text/chapter1.xhtml" },
+        { title: "Chapter Two", href: "Text/chapter2.xhtml" },
+      ],
+      bookTitle: "Test Book",
+    });
     return {
       spineSupplement: spineSupplement.map((chapter) => ({
         title: chapter.title,
@@ -71,6 +86,10 @@ test("batch EPUB metadata inference respects page limits and fallbacks", async (
         [""],
         [longDescription],
       ]),
+      chapterOnlyPlans: chapterOnlyPlans.map((chapter) => ({
+        title: chapter.title,
+        pages: chapter.pages.map((page) => page.href),
+      })),
     };
   });
 
@@ -82,7 +101,7 @@ test("batch EPUB metadata inference respects page limits and fallbacks", async (
     { title: "Chapter C", href: "Text/part-c.xhtml#start" },
   ]);
   expect(result.paragraphPageAnchors).toBe(2);
-  expect(result.oversizedPageAnchors).toBe(3);
+  expect(result.oversizedPageAnchors).toBe(2);
   expect(result.blankPageHasContent).toBe(false);
   expect(result.imagePageHasContent).toBe(true);
   expect(result.resolvedShortLocation).toBe("Text/Section0001.xhtml#pmp-p2");
@@ -93,4 +112,8 @@ test("batch EPUB metadata inference respects page limits and fallbacks", async (
   expect(result.description.length).toBeLessThanOrEqual(283);
   expect(result.description).not.toContain("Later page description");
   expect(result.descriptionFallback).toBe("");
+  expect(result.chapterOnlyPlans).toEqual([
+    { title: "Chapter One", pages: ["Text/chapter1.xhtml"] },
+    { title: "Chapter Two", pages: ["Text/chapter2.xhtml"] },
+  ]);
 });
