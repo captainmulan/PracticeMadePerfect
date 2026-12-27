@@ -1,5 +1,5 @@
 {
-  "exportedAt": "2026-12-26T15:47:22.491Z:shelf-index-v2",
+  "exportedAt": "2026-12-27T09:05:17.437Z:shelf-index-v2",
   "courses": [
     {
       "id": "shwe-thway-journal-vol-56-no-8",
@@ -9632,7 +9632,7 @@
       "cat2": "Novel",
       "artifactType": "book",
       "bookHtmlFolder": "Other/encyclopaedia",
-      "stepCount": 1557
+      "stepCount": 1878
     },
     {
       "id": "the-three-body-problem-cixin-liu",
@@ -9661,7 +9661,7 @@
       "cat2": "Novel",
       "artifactType": "book",
       "bookHtmlFolder": "Other/the-three-body-problem-cixin-liu",
-      "stepCount": 795
+      "stepCount": 559
     },
     {
       "id": "the-millionaire-next-door-homas-j.-stanley",
@@ -9690,7 +9690,7 @@
       "cat2": "Novel",
       "artifactType": "book",
       "bookHtmlFolder": "Other/the-millionaire-next-door-homas-j.-stanley",
-      "stepCount": 406
+      "stepCount": 283
     },
     {
       "id": "atomic-habits-james-clear",
@@ -9719,7 +9719,7 @@
       "cat2": "Novel",
       "artifactType": "book",
       "bookHtmlFolder": "Other/atomic-habits-james-clear",
-      "stepCount": 596
+      "stepCount": 253
     },
     {
       "id": "the-two-towers-(the-lord-of-the-j.-r.-r.-tolkien",
@@ -9748,7 +9748,7 @@
       "cat2": "Novel",
       "artifactType": "book",
       "bookHtmlFolder": "Other/the-two-towers-(the-lord-of-the-j.-r.-r.-tolkien",
-      "stepCount": 878
+      "stepCount": 368
     },
     {
       "id": "the-return-of-the-king-(the-lor-j.-r.-r.-tolkien",
@@ -9777,12 +9777,12 @@
       "cat2": "Novel",
       "artifactType": "book",
       "bookHtmlFolder": "Other/the-return-of-the-king-(the-lor-j.-r.-r.-tolkien",
-      "stepCount": 1289
+      "stepCount": 607
     },
     {
       "id": "the-hobbit-j.-r.-r.-tolkien",
       "title": "the-hobbit-j.-r.-r.-tolkien",
-      "description": "In a hole in the ground there lived a hobbit. Not a nasty, dirty, wet hole, filled with the ends of worms and an oozy smell, nor yet a dry, bare, sandy hole with nothing in it to sit down on or to eat: it was a hobbit-hole, and that means comfort...",
+      "description": "like you and me come blundering along, making a noise like elephants which they can hear a mile off. They are inclined to be fat in the stomach; they dress in bright colours (chiefly green and yellow); wear no shoes, because their feet grow natural leathery soles and thick warm...",
       "color": "#2563eb",
       "coverColorStart": "#2563eb",
       "coverColorMiddle": "#2563eb",
@@ -9806,7 +9806,7 @@
       "cat2": "Novel",
       "artifactType": "book",
       "bookHtmlFolder": "Other/the-hobbit-j.-r.-r.-tolkien",
-      "stepCount": 574
+      "stepCount": 216
     },
     {
       "id": "the-fellowship-of-the-ring_-bei-j.r.r.-tolkien",
@@ -9835,7 +9835,7 @@
       "cat2": "Novel",
       "artifactType": "book",
       "bookHtmlFolder": "Other/the-fellowship-of-the-ring_-bei-j.r.r.-tolkien",
-      "stepCount": 1015
+      "stepCount": 434
     }
   ]
 }

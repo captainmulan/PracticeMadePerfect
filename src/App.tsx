@@ -6,6 +6,7 @@ import "./i18n";
 import Home from "./pages/Home";
 import Search from "./pages/Search";
 import { getHomePageData } from "./utils/contentStore";
+import BetaHome from "./pages/BetaHome";
 
 const Practice = lazy(() => import("./pages/Practice"));
 const CourseWizard = lazy(() => import("./pages/CourseWizard"));
@@ -23,15 +24,9 @@ function BetaHomeRoute() {
     setAuthorized(enteredPassword === "admin123");
   }, []);
 
-  if (authorized === null) {
-    return <RouteFallback />;
-  }
-
-  if (!authorized) {
-    return <Navigate to="/" replace />;
-  }
-
-  return <Home showUnpublishedOnly />;
+  if (authorized === null) return <RouteFallback />;
+  if (!authorized) return <Navigate to="/" replace />;
+  return <BetaHome />;
 }
 
 function AppContent() {
@@ -71,7 +66,7 @@ function AppContent() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/search" element={<Search />} />
-            <Route path="/beta_home" element={<BetaHomeRoute />} />
+            <Route path="/beta_home" element={<BetaHome />} />
             <Route path="/home_test" element={<Navigate to="/beta_home" replace />} />
             <Route path="/beta_book" element={<Navigate to="/beta_home" replace />} />
             <Route path="/practice" element={<Navigate to="/" replace />} />
