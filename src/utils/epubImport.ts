@@ -413,7 +413,7 @@ function collectPageAnchors(html: string): string[] {
  * on actual block elements. This is more reliable for EPUBs that contain a single
  * giant XHTML file with many divs and no explicit page-break metadata.
  */
-function injectPageAnchors(html: string): string {
+export function injectPageAnchors(html: string): string {
   if (!html.trim()) return html;
 
   /* Keep existing injected markers idempotent. */
@@ -431,10 +431,10 @@ function injectPageAnchors(html: string): string {
   const body = doc.getElementsByTagName("body")[0];
   if (!body) return html;
 
-  const targetChars = 500;
-  const minChars = 150;
+  const targetWords = 280;
+  const minWords = 140;
   let pageNumber = 1;
-  let currentChars = 0;
+  let currentWords = 0;
 
   const addAnchor = (before: Node) => {
     const parent = before.parentNode;
@@ -452,58 +452,112 @@ function injectPageAnchors(html: string): string {
   /* Always start with p1 */
   addAnchor(body.firstChild || body);
 
-  const walk = (node: Node) => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      const text = node.textContent || "";
-      const len = text.replace(/\s+/g, " ").trim().length;
-      
-      if (currentChars + len > targetChars * 1.5) {
-        /* Giant text node - split it */
-        const parts = [];
-        for (let i = 0; i < text.length; i += targetChars) {
-          parts.push(text.slice(i, i + targetChars));
-        }
+  const wordCount = (value: string) => value.trim().split(/\s+/).filter(Boolean).length;
+  const blockSelector = "p,li,blockquote,h1,h2,h3,h4,h5,h6,pre,section,article,div,td,dd,dt,figcaption";
+  const blocks = [...body.querySelectorAll(blockSelector)]
+    .filter((block) => !block.querySelector(blockSelector));
+
+  for (const block of blocks) {
+    const words = wordCount(block.textContent ?? "");
+    if (!words) continue;
+
+    if (currentWords >= minWords && currentWords + words > targetWords) {
+      addAnchor(block);
+      currentWords = 0;
+    }
+
+    if (words > targetWords) {
+      const walker = doc.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      let textNode = walker.nextNode();
+      let wordsInBlock = 0;
+      let wordsSinceAnchor = 0;
+      while (textNode) {
+        const nextTextNode = walker.nextNode();
+        const text = textNode.textContent ?? "";
+        const parts = text.split(/(\s+)/);
+        let segment = "";
         const fragment = doc.createDocumentFragment();
-        parts.forEach((part, i) => {
-          if (i > 0) {
+        for (const part of parts) {
+          if (!part) continue;
+          if (!/^\s+$/.test(part) && wordsSinceAnchor >= targetWords) {
+            fragment.appendChild(doc.createTextNode(segment));
             const anchor = doc.createElementNS(body.namespaceURI, "a");
             anchor.id = `pmp-p${pageNumber}`;
             anchor.setAttribute("name", `pmp-p${pageNumber}`);
             fragment.appendChild(anchor);
             pageNumber += 1;
+            segment = "";
+            wordsSinceAnchor = 0;
           }
-          fragment.appendChild(doc.createTextNode(part));
-        });
-        node.parentNode?.replaceChild(fragment, node);
-        currentChars = 0;
-      } else {
-        currentChars += len;
-        if (currentChars >= targetChars) {
-          addAnchor(node);
-          currentChars = 0;
+          segment += part;
+          if (!/^\s+$/.test(part)) wordsSinceAnchor += 1;
         }
+        if (fragment.childNodes.length) {
+          fragment.appendChild(doc.createTextNode(segment));
+          textNode.parentNode?.replaceChild(fragment, textNode);
+        }
+        wordsInBlock += wordCount(text);
+        textNode = nextTextNode;
       }
-    } else if (node.nodeType === Node.ELEMENT_NODE) {
-      const el = node as Element;
-      const tag = el.tagName.toLowerCase();
-      
-      const isBreak = /^(h[1-6]|img|br|hr|blockquote|table|figure)$/.test(tag);
-      if (isBreak && currentChars >= minChars) {
-        addAnchor(node);
-        currentChars = 0;
-      }
-      
-      /* Recursively walk children */
-      const children = Array.from(node.childNodes);
-      children.forEach(walk);
+      currentWords = wordsInBlock % targetWords;
+    } else {
+      currentWords += words;
     }
-  };
-
-  Array.from(body.childNodes).forEach(walk);
+  }
 
   const serialized = new XMLSerializer().serializeToString(doc);
   console.log('[EPUB] Universal injection complete. Page anchors created:', body.querySelectorAll("[id^='pmp-p']").length);
   return serialized;
+}
+
+export function hasMeaningfulEpubPageContent(text: string, hasImages: boolean): boolean {
+  return Boolean(cleanEpubText(text)) || hasImages;
+}
+
+async function epubPageRangeHasContent(
+  zip: EpubZip,
+  href: string,
+  nextHref: string | undefined,
+  opfDir: string,
+): Promise<boolean> {
+  const entryName = resolveZipEntryName(zip, href, opfDir);
+  const file = entryName ? zip.file(entryName) : null;
+  if (!file) return true;
+
+  try {
+    const document = new DOMParser().parseFromString(String(await file.async("string")), "text/html");
+    document.querySelectorAll("script,style,nav,header,footer,noscript").forEach((element) => element.remove());
+    const body = document.body;
+    if (!body) return false;
+
+    const range = document.createRange();
+    range.selectNodeContents(body);
+    const fragment = href.split("#")[1] ?? "";
+    const start = fragment ? document.getElementById(decodeURIComponentSafe(fragment)) : null;
+    if (start) range.setStartBefore(start);
+
+    const nextFragment = nextHref?.split("#")[1] ?? "";
+    if (nextHref && sameEpubDocument(href, nextHref) && nextFragment) {
+      const end = document.getElementById(decodeURIComponentSafe(nextFragment));
+      if (end) range.setEndBefore(end);
+    }
+
+    const contents = range.cloneContents();
+    return hasMeaningfulEpubPageContent(
+      range.toString(),
+      Boolean(contents.querySelector("img,svg image")),
+    );
+  } catch {
+    return true;
+  }
+}
+
+function decodeURIComponentSafe(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }
 
 function isCoverDocument(href: string | undefined): boolean {
@@ -822,14 +876,18 @@ async function buildChapterPlans(options: {
         }
       }
       
-      if (expandedPages.length) {
-        console.log('[EPUB] Chapter', index, 'final page count:', expandedPages.length);
-        plan.pages = expandedPages;
+      const usablePages: Array<{ title: string; href: string }> = [];
+      for (let pageIndex = 0; pageIndex < expandedPages.length; pageIndex += 1) {
+        const page = expandedPages[pageIndex];
+        const followingHref = expandedPages[pageIndex + 1]?.href ?? nextHref;
+        if (await epubPageRangeHasContent(zip, page.href, followingHref, opfDir)) usablePages.push(page);
       }
+      console.log('[EPUB] Chapter', index, 'final page count:', usablePages.length);
+      plan.pages = usablePages;
     }
   }
 
-  return plans;
+  return plans.filter((plan) => plan.pages.length > 0);
 }
 
 const COVER_MAX_WIDTH = 480;

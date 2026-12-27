@@ -6,11 +6,16 @@ test("batch EPUB metadata inference respects page limits and fallbacks", async (
     const {
       inferEpubAuthorFromPages,
       inferEpubDescriptionFromPages,
+      hasMeaningfulEpubPageContent,
+      injectPageAnchors,
       supplementChapterPlansWithSpine,
     } =
       await import("/src/utils/epubImport.ts");
     const { resolveEpubLocation } = await import("/src/utils/epubCache.ts");
     const longDescription = Array.from({ length: 60 }, (_, index) => `storyword${index}`).join(" ");
+    const paragraph = Array.from({ length: 60 }, (_, index) => `word${index}`).join(" ");
+    const proseHtml = `<html><body>${Array.from({ length: 8 }, () => `<p>${paragraph}</p>`).join("")}</body></html>`;
+    const oversizedHtml = `<html><body><p>${Array.from({ length: 700 }, (_, index) => `word${index}`).join(" ")}</p></body></html>`;
     const spineSupplement = supplementChapterPlansWithSpine(
       [
         { title: "Chapter A", pages: [{ title: "Chapter A", href: "Text/part-a.xhtml#start" }] },
@@ -28,6 +33,10 @@ test("batch EPUB metadata inference respects page limits and fallbacks", async (
         title: chapter.title,
         href: chapter.pages[0]?.href,
       })),
+      paragraphPageAnchors: (injectPageAnchors(proseHtml).match(/id="pmp-p\d+"/g) ?? []).length,
+      oversizedPageAnchors: (injectPageAnchors(oversizedHtml).match(/id="pmp-p\d+"/g) ?? []).length,
+      blankPageHasContent: hasMeaningfulEpubPageContent(" \n ", false),
+      imagePageHasContent: hasMeaningfulEpubPageContent("", true),
       resolvedShortLocation: resolveEpubLocation("Section0001.xhtml#pmp-p2", [
         "Text/Title.xhtml",
         "Text/Section0001.xhtml",
@@ -72,6 +81,10 @@ test("batch EPUB metadata inference respects page limits and fallbacks", async (
     { title: "Part B", href: "Text/part-b.xhtml" },
     { title: "Chapter C", href: "Text/part-c.xhtml#start" },
   ]);
+  expect(result.paragraphPageAnchors).toBe(2);
+  expect(result.oversizedPageAnchors).toBe(3);
+  expect(result.blankPageHasContent).toBe(false);
+  expect(result.imagePageHasContent).toBe(true);
   expect(result.resolvedShortLocation).toBe("Text/Section0001.xhtml#pmp-p2");
   expect(result.unchangedLocation).toBe("Text/Title.xhtml#pmp-p2");
   expect(result.ambiguousLocation).toBe("Section0001.xhtml#pmp-p2");
