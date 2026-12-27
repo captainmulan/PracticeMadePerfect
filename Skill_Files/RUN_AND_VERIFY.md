@@ -38,8 +38,11 @@ For beta-only UI:
 
 - Test a normal mobile viewport, such as 393x852 CSS pixels, and a desktop viewport.
 - Confirm the requested device emulation viewport is really active (`window.innerWidth`, `window.innerHeight`); browser device toolbar zoom can make the effective width differ.
-- Check horizontal swipe rows, 4-5 visible covers, category names, books resting on the wooden board, and no clipped cover title.
-- Inspect bottom ribbon and any pot artwork for clipping. Avoid emoji icons.
+- Check horizontal swipe rows, about 3.5 visible covers, category names, books resting on the wooden board, and no clipped cover title.
+- Verify both vertical page scrolling and horizontal shelf swiping work when a gesture starts over a cover.
+- Confirm the fixed bottom bar has a full-width search input above exactly one slogan in the selected language, and that it does not obscure shelf content.
+- Confirm beta header says `ForYourWisdom` with the SVG plant mark; default `/` should still say Magic Library.
+- Verify searching `harry, narnia` returns both sets of results across language/audience filters.
 - Open `/` and confirm no beta-only selectors or content appear there.
 - Check the console for runtime errors and image failures.
 

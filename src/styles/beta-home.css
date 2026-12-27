@@ -232,6 +232,191 @@
   animation: none !important;
 }
 
+/* Screenshot footer layout: full-width search on top, one localized slogan below. */
+.beta-home-shelf-panel {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+}
+
+.beta-home-slogan-bar {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 8px max(12px, env(safe-area-inset-right)) max(7px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+}
+
+.beta-home-footer-search {
+  order: 0;
+  flex: 0 0 40px !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 40px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  border: 1px solid rgba(129, 101, 65, 0.72) !important;
+  border-radius: 8px !important;
+  background: #fff8e8 !important;
+  color: #302921 !important;
+  font-family: inherit;
+  font-size: 15px !important;
+}
+
+.beta-home-footer-search::placeholder {
+  color: #786f63 !important;
+}
+
+.beta-home-slogan-bar strong {
+  order: 1;
+  align-self: center !important;
+  flex: 0 0 auto;
+  margin: 0 !important;
+  font-size: 12px !important;
+  line-height: 1.35;
+  text-align: center !important;
+  white-space: normal;
+}
+
+@media (min-width: 768px) {
+  .beta-home-slogan-bar {
+    align-items: center !important;
+  }
+
+  .beta-home-footer-search {
+    width: min(980px, 100%) !important;
+  }
+}
+
+/* Beta footer search and single-language slogan layout */
+.beta-home-shelf-panel {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+}
+
+.beta-home-slogan-bar {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px max(12px, env(safe-area-inset-right)) max(7px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+}
+
+.beta-home-footer-search {
+  order: 0;
+  flex: 0 0 40px;
+  width: 100%;
+  max-width: none;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid rgba(129, 101, 65, 0.72);
+  border-radius: 8px;
+  background: #fff8e8;
+  color: #302921;
+  font-family: inherit;
+  font-size: 15px;
+}
+
+.beta-home-footer-search::placeholder {
+  color: #786f63;
+}
+
+.beta-home-slogan-bar strong {
+  order: 1;
+  align-self: center;
+  margin: 0 !important;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+}
+
+@media (min-width: 768px) {
+  .beta-home-slogan-bar {
+    align-items: center;
+  }
+
+  .beta-home-footer-search {
+    width: min(980px, 100%);
+  }
+}
+
+.beta-home-page .shelf-track--horizontal .books {
+  padding-bottom: 0 !important;
+}
+
+.beta-home-page .library-top-bar-brand {
+  gap: 5px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.beta-home-page .library-top-bar-mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 24px;
+}
+
+.beta-home-brand-plant {
+  display: block;
+  width: 22px;
+  height: 24px;
+}
+
+.beta-home-slogan-bar {
+  justify-content: flex-start !important;
+  gap: 10px;
+  padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)) !important;
+}
+
+.beta-home-slogan-bar strong {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.beta-home-footer-search {
+  flex: 1 1 auto;
+  min-width: 48px;
+  max-width: 320px;
+  height: 30px;
+  margin-left: auto;
+  padding: 0 9px;
+  border: 1px solid rgba(244, 201, 74, 0.55);
+  border-radius: 4px;
+  background: rgba(255, 251, 238, 0.96);
+  color: #2f2418;
+  font: inherit;
+  font-size: 12px;
+}
+
+.beta-home-footer-search::placeholder {
+  color: #76664d;
+}
+
+.beta-home-page .shelf-track--horizontal {
+  touch-action: pan-x pan-y !important;
+}
+
+@media (max-width: 400px) {
+  .beta-home-slogan-bar {
+    gap: 7px;
+  }
+
+  .beta-home-slogan-bar strong {
+    font-size: 10px;
+  }
+
+  .beta-home-footer-search {
+    min-width: 42px;
+    padding-inline: 6px;
+  }
+}
+
 /* Native vertical page scrolling must remain available over the horizontal shelves. */
 .beta-home-page .shelf-track--horizontal {
   touch-action: auto !important;

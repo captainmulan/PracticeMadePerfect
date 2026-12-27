@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { useState, type MouseEvent } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { LibraryAudience } from "../utils/libraryAudience";
 
@@ -9,11 +9,13 @@ type LibraryTopBarProps = {
   onCategory?: () => void;
   onLogin?: () => void;
   showHomeMenu?: boolean;
+  brandName?: string;
+  brandMark?: ReactNode;
   selectedAudience?: LibraryAudience | null;
   onAudienceChange?: (audience: LibraryAudience) => void;
 };
 
-export default function LibraryTopBar({ onHome, onCategory, onLogin, showHomeMenu = false, selectedAudience = null, onAudienceChange }: LibraryTopBarProps) {
+export default function LibraryTopBar({ onHome, onCategory, onLogin, showHomeMenu = false, brandName = "Magic Library", brandMark, selectedAudience = null, onAudienceChange }: LibraryTopBarProps) {
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const isSearch = location.pathname === "/search";
@@ -87,9 +89,9 @@ export default function LibraryTopBar({ onHome, onCategory, onLogin, showHomeMen
             </div>
           ) : null}
         </div> : null}
-      <Link className="library-top-bar-brand" to="/" onClick={openHome} aria-label="Magic Library home">
-        <span className="library-top-bar-mark" aria-hidden="true">✦</span>
-        <span>Magic Library</span>
+      <Link className="library-top-bar-brand" to="/" onClick={openHome} aria-label={`${brandName} home`}>
+        <span className="library-top-bar-mark" aria-hidden="true">{brandMark ?? "✦"}</span>
+        <span>{brandName}</span>
       </Link>
       </div>
       <nav className="library-top-bar-nav" aria-label={t("nav.libraryNavigation", { defaultValue: "Library navigation" })}>

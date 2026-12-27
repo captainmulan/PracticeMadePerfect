@@ -11,7 +11,7 @@ PracticeMadePerfect is a React + TypeScript + Vite learning/library app named Ma
 - `src/pages/BetaHome.tsx`: separate design experiment at `/beta_home`; currently intended to show published books.
 - `src/styles/beta-home.css`: styling isolated to BetaHome.
 - `src/components/HomeCourseShelves.tsx`: shared shelf/card renderer. It supports horizontal tracks with `horizontal`; beta uses this shared renderer with beta-only CSS.
-- `src/components/LibraryTopBar.tsx`: shared top menu, language, and audience switch.
+- `src/components/LibraryTopBar.tsx`: shared top menu, language, audience switch, and optional brand name/mark props. Defaults remain Magic Library; beta passes ForYourWisdom and a plant-pot SVG.
 - `src/utils/courseShelf.ts`: published-course to shelf-item mapping, default Selection row, category rows, and other shelf builders.
 - `src/utils/useCourseCatalog.ts`: catalog loading/filtering. Default mode is published; supports published, unpublished, and all.
 - `src/utils/epubImport.ts`: single and batch EPUB parsing, TOC/spine planning, asset packaging, metadata inference, and page/chunk anchor creation.
@@ -32,9 +32,13 @@ PracticeMadePerfect is a React + TypeScript + Vite learning/library app named Ma
 ## Beta Home boundaries
 
 - `/beta_home` is routed to `BetaHome` in `src/App.tsx`.
-- Keep the beta design changes in `BetaHome.tsx` and `beta-home.css` where possible.
+- Keep beta design changes in `BetaHome.tsx` and `beta-home.css` where possible. The only intentional shared change so far is optional brand props on `LibraryTopBar`, with unchanged defaults for normal Home.
 - Do not style broad selectors such as `.page-home`, `.app-main`, `.book`, or `.shelf` without a `.beta-home-page` ancestor. If app-shell padding must change, scope it to an ancestor selector that contains `.beta-home-page`.
-- Beta's current work-in-progress design uses narrow covers, horizontal shelf tracks, wooden separators, category labels, and a fixed slogan ribbon with CSS-drawn plant pots. Verify at phone viewport widths; browser device emulation/zoom can alter CSS viewport values.
+- Beta shows published catalog items, horizontal swipe shelves, wooden separators, and integrated category labels. Mobile sizing targets about 3.5 visible covers per row.
+- The fixed bottom beta bar contains the search field followed by one localized slogan line. Search scans all published books across audience/language filters and supports comma/semicolon-separated alternative terms.
+- The selected-language slogan uses `home.betaSlogan` in `src/locales/en.json` and `src/locales/mm.json`. The English and Myanmar variants must never display together.
+- The beta header branding is `ForYourWisdom`; its SVG plant-pot mark replaces the default star only on beta. Avoid emoji branding.
+- Verify at phone widths; browser device emulation/zoom can make `window.innerWidth` differ from the configured device width. Confirm both vertical page scroll and horizontal shelf swipe work over covers.
 - The `/` route must remain unchanged unless the user explicitly requests a production Home change.
 
 ## EPUB import decisions

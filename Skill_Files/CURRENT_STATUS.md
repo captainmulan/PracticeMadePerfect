@@ -6,34 +6,41 @@ Updated: 2026-12-27
 
 ### Beta Home
 
-The user is iterating on `/beta_home` as a visual clone/sandbox of the default Home, before deciding whether to release the new design. Beta should display published books like the real Home, while `/` remains untouched.
+The user is iterating on `/beta_home` as a visual clone/sandbox of the default Home before deciding whether to release the new design. Beta displays published books like the real Home; `/` remains untouched.
 
 Implemented so far:
 
 - Separate `BetaHome` component and `beta-home.css` stylesheet.
-- Published catalog loading.
-- Default Home Selection item source via `getHomeCourseShelfRows(courses)`; beta relabels the row through i18n.
-- Category rows for the selected audience, horizontal swipe tracks, compact covers, and beta-specific layout.
-- Beta-only search input and fixed slogan ribbon with CSS-drawn pots.
-- Recent visual iterations attempted to align book bottoms with wooden separator bars and place category labels on/in the bar.
+- Beta loads published books and uses `getHomeCourseShelfRows(courses)` for Selection.
+- Beta category shelves also mirror default Home's Myanmar Books, Newly Added, and Current Reading rows: Myanmar is detected by language/category tags, newest course index sorts first, and Current Reading reads the saved local progress keys.
+- Beta-specific top branding is `ForYourWisdom`, with a small plant-pot SVG in place of the default Magic Library mark. `LibraryTopBar` supports optional brand props; defaults preserve the normal Home label/mark.
+- Category rows use horizontal swipe tracks and wooden separator bars. Covers are intended to sit directly on the bar, with no hover lift/animation.
+- Default phone sizing targets approximately 3.5 visible covers per row; the final mobile width calculation is in `src/styles/beta-home.css` and should be checked at the effective viewport.
+- Search input is in the fixed, full-width bottom bar above the slogan. Search covers all published books across audience/language and accepts comma/semicolon-separated alternative terms, e.g. `harry, narnia`.
+- The slogan is localized through `home.betaSlogan` in `src/locales/en.json` and `src/locales/mm.json`; show only the selected language. Current Myanmar text: `စာပေဖြင့် ဘဝကို မြှင့်တင်ပါ။`
+- The feature announcement popup has been removed.
+
+Future release/rollback plan (not implemented yet): user intends to promote BetaHome as the default Home and move the existing default Home to a separate beta/rollback route. Until explicitly requested, keep `/` as-is and `/beta_home` as the comparison route. When this swap is requested, change routes deliberately and preserve a direct route to the previous Home for rollback; do not migrate course data as part of the route swap.
 
 Known current weakness:
 
-- Shelf label/bar/book positioning has required repeated CSS overrides. Check current computed layout and final cascade before further edits; there may be duplicate/conflicting selectors in `beta-home.css`.
-- CSS-drawn pot spans may have zero layout width because width is defined for the pseudo-elements/container inconsistently. Inspect actual `getBoundingClientRect()` and screenshot before assuming visible pots.
-- Device emulation reported inconsistent `window.innerWidth` during recent checks (393 requested but 157 actual at one point). Validate with a normal viewport or check browser zoom/device toolbar scale.
-- The beta visual must remain isolated. Previous accidental changes to shared Home/styles were reverted; do not touch them for beta-only iterations.
+- `beta-home.css` has accumulated duplicate/legacy overrides. Check the full cascade before adding more rules; put intended final overrides after older rules or consolidate carefully.
+- Browser device emulation has reported `screen.width` 393 while `window.innerWidth` is larger due to device-toolbar scaling. Check actual dimensions before judging the 3.5-cover target.
+- Vertical and horizontal shelf scrolling should both work. The horizontal shelf track uses native scrolling; keep `touch-action: pan-x pan-y`/equivalent behavior available for vertical page scrolling over covers.
+- Changes to shared `LibraryTopBar` must preserve its defaults so the normal Home branding remains Magic Library.
 
 User visual preferences:
 
 - Main audience is mobile.
 - Fill available screen; avoid excess outer margins/padding.
-- Show about 4-5 small covers at once per row where viewport allows, and allow horizontal swiping for more.
+- Show about 3.5 covers at once by default on mobile, and allow horizontal swiping for more.
 - Keep recognizable category sections and wooden divider/shelf bars.
 - Books should rest directly on the divider, not float/lift.
 - Category labels should be visually integrated with their shelf bar.
-- Footer slogan should feel professional, compact, and not childish. Do not use emoji. A tasteful drawn/downloaded plant-pot image is acceptable, but do not add an asset without checking licensing/source and rendering.
-- Keep the top menu as the existing `LibraryTopBar`.
+- Bottom bar should contain a full-width search input above one localized slogan line, anchored to the viewport bottom without covering shelf content.
+- Use the selected locale only; never show the English and Myanmar slogan simultaneously.
+- Use the plant-pot SVG as the beta header brand mark. Do not use emoji for branding.
+- Keep the existing top menu/audience/language controls from `LibraryTopBar`.
 
 ### EPUB batch upload
 
@@ -46,16 +53,17 @@ User visual preferences:
 
 ## Latest verification
 
-- Recent `pnpm run build` succeeded.
+- Recent `pnpm run build` succeeded after stacking the full-width bottom search field above the localized slogan and setting the ForYourWisdom beta brand.
+- Browser check confirmed beta search for `harry, narnia` returns both series and Myanmar-language Harry Potter titles. It also confirmed the Myanmar slogan and the footer search is full width in its bar.
+- The book-to-wooden-bar gap was measured at approximately zero before the latest footer changes.
 - Vite emitted an existing CSS warning: unexpected `}` around minified source location 759. It did not block the build. Investigate only if the source changes make it relevant.
 - Build also reports the existing large JavaScript chunk warning (>500 KB). Do not refactor unrelated bundles during UI iterations.
 - Recent browser screenshots and computed style checks were performed for BetaHome, but the final rendered state should be checked again after future CSS edits.
 
 ## Safe next steps
 
-1. Inspect current `BetaHome.tsx` and the complete `beta-home.css` before editing; do not append another override block without understanding the existing cascade.
-2. Reproduce at a regular 393x852 phone viewport and desktop width; capture screenshot and inspect dimensions.
-3. Resolve shelf layout structurally if possible: add explicit beta shelf wrapper markup or a beta-only board element, rather than piling pseudo-element overrides.
-4. Keep all beta changes scoped to beta files. Check `/` after beta CSS work.
-5. Run `pnpm exec tsc --noEmit`, focused browser validation, and `pnpm run build`.
-6. Do not deploy or rewrite existing course records unless specifically requested.
+1. Inspect current `BetaHome.tsx`, `LibraryTopBar.tsx`, and the complete `beta-home.css` before editing; avoid adding another duplicate override block.
+2. Reproduce at phone and desktop widths; check actual `innerWidth`, capture a screenshot, and verify search, scroll, footer, and brand.
+3. Keep beta presentation changes isolated. Check `/` after touching shared components such as `LibraryTopBar`.
+4. Run `pnpm exec tsc --noEmit`, focused browser validation, and `pnpm run build`.
+5. Do not deploy or rewrite existing course records unless specifically requested.
