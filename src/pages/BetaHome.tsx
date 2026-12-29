@@ -24,7 +24,6 @@ export default function BetaHome() {
   const [audience, setAudience] = useState<LibraryAudience>(getLibraryAudience);
   const [tab, setTab] = useState<"Search" | "Category">("Search");
   const [categoryPath, setCategoryPath] = useState<string[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
   const [progressVersion, setProgressVersion] = useState(0);
   const { courses, loaded } = useCourseCatalog({ publishedMode: "published" });
 
@@ -106,24 +105,6 @@ export default function BetaHome() {
       .filter((row) => row.items.length > 0);
   }, [audience, audienceCourses, courses, progressVersion, t]);
 
-  const searchRow = useMemo<CourseShelfRow | null>(() => {
-    const queries = searchQuery
-      .split(/[,;]+/)
-      .map((query) => query.trim().toLowerCase())
-      .filter(Boolean);
-    if (!queries.length) return null;
-    const items = courses
-      .filter((course) => {
-        const searchableText = [course.title, course.description, course.category, course.authorName]
-          .map((value) => String(value).toLowerCase());
-        return queries.some((query) => searchableText.some((value) => value.includes(query)));
-      })
-      .slice()
-      .sort((a, b) => a.title.localeCompare(b.title))
-      .map((course) => createShelfItemFromCourse(course, "Search"));
-    return { title: "Search", items };
-  }, [courses, searchQuery]);
-
   const categoryRow = tab === "Category"
     ? categoryPath.length === 0
       ? getCategoryPickerRow(audienceCourses)
@@ -134,25 +115,14 @@ export default function BetaHome() {
     <main className="beta-home-page">
       <LibraryTopBar
         showHomeMenu
-        brandName="ForYourWisdom"
-        brandMark={(
-          <svg viewBox="0 0 56 54" aria-hidden="true" focusable="false" className="beta-home-brand-plant">
-            <path d="M27 38c-1-13-8-18-17-21 1 9 6 17 17 21Zm2-9c1-12 8-18 18-21-1 10-7 18-18 21Z" fill="#89a86c" />
-            <path d="M28 40c0-10-2-19-9-26m9 21c2-9 7-16 14-22" fill="none" stroke="#54704a" strokeWidth="2" strokeLinecap="round" />
-            <path d="M14 37h28l-3 14H17l-3-14Z" fill="#b86f4d" />
-            <path d="M12 35h32v5H12z" fill="#d18a63" />
-          </svg>
-        )}
         onHome={() => {
           setTab("Search");
           setCategoryPath([]);
-          setSearchQuery("");
           navigate("/beta_home", { replace: true });
         }}
         onCategory={() => {
           setTab("Category");
           setCategoryPath([]);
-          setSearchQuery("");
         }}
         selectedAudience={audience}
         onAudienceChange={(nextAudience) => {
@@ -161,7 +131,6 @@ export default function BetaHome() {
           setAudience(nextAudience);
           setTab("Search");
           setCategoryPath([]);
-          setSearchQuery("");
         }}
       />
 
@@ -169,12 +138,6 @@ export default function BetaHome() {
         <div className="beta-home-shelf-frame">
           {!loaded ? (
             <div className="beta-home-loading">Loading books...</div>
-          ) : searchQuery.trim() ? (
-            searchRow?.items.length ? (
-              <HomeCourseShelves row={searchRow} useCoverImages horizontal />
-            ) : (
-              <div className="beta-home-loading">No published books match this search.</div>
-            )
           ) : audienceCourses.length === 0 ? (
             <div className="beta-home-loading">No published books in this audience.</div>
           ) : tab === "Category" && categoryRow ? (
@@ -191,16 +154,6 @@ export default function BetaHome() {
 
       <footer className="beta-home-slogan-bar" aria-label={t("home.betaSlogan")}>
         <strong>{t("home.betaSlogan")}</strong>
-        <input
-          className="beta-home-footer-search"
-          value={searchQuery}
-          onChange={(event) => {
-            setSearchQuery(event.target.value);
-            setTab("Search");
-          }}
-          placeholder={t("search.inputLabel", { defaultValue: "Search books" })}
-          aria-label={t("search.inputLabel", { defaultValue: "Search books" })}
-        />
       </footer>
     </main>
   );

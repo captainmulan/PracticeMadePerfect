@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { LibraryAudience } from "../utils/libraryAudience";
 
@@ -9,13 +9,11 @@ type LibraryTopBarProps = {
   onCategory?: () => void;
   onLogin?: () => void;
   showHomeMenu?: boolean;
-  brandName?: string;
-  brandMark?: ReactNode;
   selectedAudience?: LibraryAudience | null;
   onAudienceChange?: (audience: LibraryAudience) => void;
 };
 
-export default function LibraryTopBar({ onHome, onCategory, onLogin, showHomeMenu = false, brandName = "Magic Library", brandMark, selectedAudience = null, onAudienceChange }: LibraryTopBarProps) {
+export default function LibraryTopBar({ onHome, onCategory, onLogin, showHomeMenu = false, selectedAudience = null, onAudienceChange }: LibraryTopBarProps) {
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const isSearch = location.pathname === "/search";
@@ -89,9 +87,15 @@ export default function LibraryTopBar({ onHome, onCategory, onLogin, showHomeMen
             </div>
           ) : null}
         </div> : null}
-      <Link className="library-top-bar-brand" to="/" onClick={openHome} aria-label={`${brandName} home`}>
-        <span className="library-top-bar-mark" aria-hidden="true">{brandMark ?? "✦"}</span>
-        <span>{brandName}</span>
+      <Link className="library-top-bar-brand" to="/" onClick={openHome} aria-label="Mind Space home">
+        <svg className="library-brand-logo" viewBox="0 0 128 32" aria-hidden="true" focusable="false">
+          <path d="M2 25C25 3 93 3 119 20" fill="none" stroke="#8bd3c7" strokeWidth="1.2" opacity="0.7" />
+          <circle cx="12" cy="8" r="1.5" fill="#f4c94a" />
+          <circle cx="105" cy="8" r="1.2" fill="#f4c94a" />
+          <path d="m119 5 2.1 4.2 4.6.7-3.3 3.2.8 4.6-4.2-2.2-4.1 2.2.8-4.6-3.4-3.2 4.6-.7L119 5Z" fill="#f4c94a" />
+          <text x="3" y="23" fill="#f29a4a" fontFamily="Georgia, 'Times New Roman', serif" fontSize="16" fontWeight="700">Mind</text>
+          <text x="43" y="23" fill="#70c8d8" fontFamily="Georgia, 'Times New Roman', serif" fontSize="16" fontWeight="700">Space</text>
+        </svg>
       </Link>
       </div>
       <nav className="library-top-bar-nav" aria-label={t("nav.libraryNavigation", { defaultValue: "Library navigation" })}>

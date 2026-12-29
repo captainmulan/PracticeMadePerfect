@@ -905,7 +905,7 @@ export async function deleteCourse(courseId: string): Promise<void> {
 const DEFAULT_ANNOUNCEMENTS: Announcement[] = [
   {
     id: "welcome",
-    title: "Welcome to Magic Library",
+    title: "Welcome to Mind Space",
     body: "Explore interactive books and courses. New content is added regularly.",
     publishedAt: new Date().toISOString(),
     isActive: true,

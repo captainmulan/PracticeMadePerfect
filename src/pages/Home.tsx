@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { readShelfReturn, saveShelfReturn, type ShelfReturnState } from "../utils/shelfReturn";
 import HomeCourseShelves from "../components/HomeCourseShelves";
@@ -72,7 +72,6 @@ export default function Home({ showUnpublishedOnly = false }: HomeProps) {
   const location = useLocation();
   const initialShelf = getInitialShelfState();
   const [dismissedAnnouncementId, setDismissedAnnouncementId] = useState<string | null>(null);
-  const [showAuthorNotice, setShowAuthorNotice] = useState(true);
   const [selectedTab, setSelectedTab] = useState<HomeShelfTab>(initialShelf.tab as HomeShelfTab);
   const [categoryPath, setCategoryPath] = useState<string[]>(initialShelf.categoryPath);
   const [selectedAuthorName, setSelectedAuthorName] = useState<string | null>(initialShelf.selectedAuthorName);
@@ -337,6 +336,23 @@ export default function Home({ showUnpublishedOnly = false }: HomeProps) {
       >
         <HomeSpaceDecor />
         <div className="container">
+          <div className="home-selection-search" role="search">
+            <input
+              id="home-shelf-search"
+              className="home-selection-search-input"
+              type="search"
+              value={searchQuery}
+              onChange={(event) => {
+                setSearchQuery(event.target.value);
+                setSelectedTab("Search");
+                setCategoryPath([]);
+                setSelectedAuthorName(null);
+              }}
+              placeholder={t("search.inputLabel", { defaultValue: "Search books" })}
+              aria-label={t("search.inputLabel", { defaultValue: "Search books" })}
+              style={{ height: "32px", minHeight: "32px", boxSizing: "border-box", padding: "5px 10px", fontSize: "12px", lineHeight: "1.2" }}
+            />
+          </div>
           {featuredAnnouncement && !showUnpublishedOnly ? (
             <aside className="home-featured-banner" aria-label={t("home.featuredAnnouncement", { defaultValue: "Featured announcement" })}>
               <span className="home-featured-banner-mark" aria-hidden="true">✦</span>
@@ -445,23 +461,6 @@ export default function Home({ showUnpublishedOnly = false }: HomeProps) {
           )}
         </div>
       </section>
-      {showAuthorNotice ? (
-        <aside className="home-author-notice" aria-labelledby="home-author-notice-title">
-          <button
-            className="home-author-notice-close"
-            type="button"
-            aria-label={t("common.closeNotice")}
-            onClick={() => setShowAuthorNotice(false)}
-          >
-            ×
-          </button>
-          <div className="home-author-notice-inner">
-            <h2 id="home-author-notice-title">{t("home.noticeTitle")}</h2>
-            <p><Trans i18nKey="home.noticeBody" components={{ 1: <strong /> }} /></p>
-            <p>{t("home.noticeCopyright")}</p>
-          </div>
-        </aside>
-      ) : null}
       <ExchangeRatePanel />
     </div>
   );

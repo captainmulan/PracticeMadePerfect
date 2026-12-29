@@ -81,17 +81,16 @@ export default function Search() {
         }}
       />
       <main className="search-page-content">
-        <label className="search-page-field">
-          <span className="search-page-icon" aria-hidden="true">⌕</span>
-          <span className="sr-only">{t("search.inputLabel")}</span>
+        <div className="search-page-field" role="search">
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             aria-label={t("search.inputLabel")}
             placeholder={t("search.inputLabel")}
             autoFocus
+            style={{ height: "32px", minHeight: "32px", boxSizing: "border-box", padding: "5px 10px", fontSize: "12px", lineHeight: "1.2" }}
           />
-        </label>
+        </div>
         {!loaded ? (
           <div className="home-course-loading">{t("search.loadingBooks")}</div>
         ) : query.trim() && row.items.length === 0 ? (
