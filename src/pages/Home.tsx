@@ -7,7 +7,6 @@ import AuthorShelfRow from "../components/AuthorShelfRow";
 import HomeLoginPanel from "../components/HomeLoginPanel";
 import HomeSpaceDecor from "../components/HomeSpaceDecor";
 import LibraryTopBar from "../components/LibraryTopBar";
-import ExchangeRatePanel from "../components/ExchangeRatePanel";
 import { getHomePageData } from "../utils/contentStore";
 import { useCourseCatalog } from "../utils/useCourseCatalog";
 import {
@@ -350,7 +349,7 @@ export default function Home({ showUnpublishedOnly = false }: HomeProps) {
               }}
               placeholder={t("search.inputLabel", { defaultValue: "Search books" })}
               aria-label={t("search.inputLabel", { defaultValue: "Search books" })}
-              style={{ height: "32px", minHeight: "32px", boxSizing: "border-box", padding: "5px 10px", fontSize: "12px", lineHeight: "1.2" }}
+              style={{ height: "30px", minHeight: "30px", boxSizing: "border-box", padding: "4px 10px", fontSize: "12px", lineHeight: "1.2" }}
             />
           </div>
           {featuredAnnouncement && !showUnpublishedOnly ? (
@@ -461,7 +460,6 @@ export default function Home({ showUnpublishedOnly = false }: HomeProps) {
           )}
         </div>
       </section>
-      <ExchangeRatePanel />
     </div>
   );
 }

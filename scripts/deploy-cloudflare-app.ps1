@@ -26,7 +26,7 @@ if (Test-Path -LiteralPath $indexedDbExport) {
 
 Push-Location $root
 try {
-    pnpm dlx wrangler@latest pages deploy cloudflare-dist --project-name magiclibrary --branch main
+    pnpm dlx wrangler@latest pages deploy cloudflare-dist --project-name mindspace-reader --branch main
 } finally {
     Pop-Location
 }

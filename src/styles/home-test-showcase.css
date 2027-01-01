@@ -1404,8 +1404,8 @@ body[data-bookshelf-theme] .page-home-showcase .home-categories {
 
 .page-home-showcase .home-selection-search {
   width: min(520px, calc(100% - 28px));
-  margin: 0 auto 8px;
-  transform: none;
+  margin: 0 auto 4px;
+  transform: translateY(1px);
 }
 
 .page-home-showcase .home-selection-search-meta {
@@ -1868,6 +1868,27 @@ body[data-bookshelf-theme] .page-home-showcase .bookshelf-container--horizontal 
 
 @media (max-width: 899px) {
   .page-home-showcase .home-selection-search {
-    transform: translateY(-9px);
+    margin-bottom: 4px;
+  }
+
+  .page-home-showcase .home-selection-search-input {
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .page-home-showcase .home-selection-search {
+    margin-bottom: -3px;
+    transform: translateY(-13px);
+  }
+}
+
+@media (min-width: 561px) {
+  .page-home-showcase .home-shelf-panel {
+    margin-top: -5px;
+  }
+
+  .page-home-showcase .home-selection-search {
+    margin-bottom: 9px;
   }
 }
